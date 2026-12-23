@@ -8,7 +8,7 @@ const FACE = 3; // column of the bunny's middle
 
 export function formatDate(w: Words, iso: string): string {
   const d = new Date(dayNumber(iso) * 86_400_000);
-  return w.date(w.dayNames[d.getUTCDay()]!, d.getUTCDate(), w.months[d.getUTCMonth()]!);
+  return w.date(w.dayNames[d.getUTCDay()]!, w.day(d.getUTCMonth() + 1, d.getUTCDate()));
 }
 
 /** Sunday-to-Saturday rows of day numbers, with the bunny under today. */
@@ -69,7 +69,7 @@ export function viewOn(cal: Calendar, lang: Lang, today: string): View {
   };
   const short = (iso: string) => {
     const [, m, d] = iso.split("-").map(Number);
-    return lang === "en" ? `${w.months[m! - 1]} ${d}` : `${d} ${w.months[m! - 1]}`;
+    return w.day(m!, d!);
   };
   const span = (label: string, x: Span, left: number) => w.span(label, short(x.start), short(x.end), left);
   const upcoming = () =>

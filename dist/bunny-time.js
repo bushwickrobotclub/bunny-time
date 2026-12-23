@@ -73,12 +73,12 @@
     en: {
       weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
       dayNames: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-      months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
       season: (n) => `Season ${n}`,
       skip: (n) => `Skip ${n}`,
       hop: (n) => `Hop ${n}`,
-      span: (l, from, to, d) => `${l}: ${from} to ${to} · ${enDays(d)} left`,
-      date: (w, d, m) => `${w} ${m} ${d}`,
+      span: (l, from, to, d) => `${l}: ${from}-${to} · ${d}d left`,
+      day: (m, d) => `${m}/${d}`,
+      date: (w, d) => `${w} ${d}`,
       hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · today!" : ""}`,
       nextHop: (date, n) => `next hop: ${date}, in ${enDays(n)}`,
       startsIn: (s, d) => `Season ${s} starts in ${enDays(d)}`,
@@ -96,12 +96,12 @@
     es: {
       weekdays: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
       dayNames: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
-      months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
       season: (n) => `Temporada ${n}`,
       skip: (n) => `Skip ${n}`,
       hop: (n) => `Hop ${n}`,
-      span: (l, from, to, d) => `${l}: del ${from} al ${to} · ${esLeft(d)}`,
-      date: (w, d, m) => `${w} ${d} ${m}`,
+      span: (l, from, to, d) => `${l}: ${from}-${to} · ${d === 1 ? "queda" : "quedan"} ${d}d`,
+      day: (m, d) => `${d}/${m}`,
+      date: (w, d) => `${w} ${d}`,
       hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · ¡hoy!" : ""}`,
       nextHop: (date, n) => `próximo hop: ${date}, en ${esDays(n)}`,
       startsIn: (s, d) => `La Temporada ${s} empieza en ${esDays(d)}`,
@@ -124,7 +124,7 @@
   var FACE = 3;
   function formatDate(w, iso) {
     const d = new Date(dayNumber(iso) * 864e5);
-    return w.date(w.dayNames[d.getUTCDay()], d.getUTCDate(), w.months[d.getUTCMonth()]);
+    return w.date(w.dayNames[d.getUTCDay()], w.day(d.getUTCMonth() + 1, d.getUTCDate()));
   }
   function path(w, span, hops, today) {
     const lines = [w.weekdays.map((d) => ` ${d} `).join("").trimEnd()];
@@ -169,7 +169,7 @@
     };
     const short = (iso) => {
       const [, m, d] = iso.split("-").map(Number);
-      return lang === "en" ? `${w.months[m - 1]} ${d}` : `${d} ${w.months[m - 1]}`;
+      return w.day(m, d);
     };
     const span = (label, x, left) => w.span(label, short(x.start), short(x.end), left);
     const upcoming = () => s.next ? [w.nextHop(formatDate(w, s.next.date), daysBetween(today, s.next.date))] : [];

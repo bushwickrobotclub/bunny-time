@@ -142,15 +142,15 @@ test("path stays narrow enough for a phone, in both languages, every day", () =>
 
 test("season, skip and hop show their dates and days left", () => {
   assert.deepEqual(viewOn(cal, "en", "2026-12-24").lines, [
-    "Season 1: Dec 21 to Mar 20 · 86 days left",
-    "Skip 1: Dec 21 to Jan 3 · 10 days left",
-    "Hop 1: Wed Dec 23",
-    "next hop: Sun Dec 27, in 3 days",
+    "Season 1: 12/21-3/20 · 86d left",
+    "Skip 1: 12/21-1/3 · 10d left",
+    "Hop 1: Wed 12/23",
+    "next hop: Sun 12/27, in 3 days",
   ]);
   assert.deepEqual(viewOn(cal, "es", "2026-12-23").lines, [
-    "Temporada 1: del 21 dic al 20 mar · quedan 87 días",
-    "Skip 1: del 21 dic al 3 ene · quedan 11 días",
-    "Hop 1: mié 23 dic · ¡hoy!",
+    "Temporada 1: 21/12-20/3 · quedan 87d",
+    "Skip 1: 21/12-3/1 · quedan 11d",
+    "Hop 1: mié 23/12 · ¡hoy!",
   ]);
 });
 

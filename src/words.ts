@@ -4,13 +4,13 @@ export type Lang = "en" | "es";
 
 export interface Words {
   weekdays: string[]; // Sunday first
-  months: string[];
   dayNames: string[]; // Sunday first, for sentences
   season: (n: number) => string;
   skip: (n: number) => string;
   hop: (n: number) => string;
   span: (label: string, from: string, to: string, d: number) => string;
-  date: (weekday: string, day: number, month: string) => string;
+  day: (month: number, day: number) => string; // short numeric date
+  date: (weekday: string, day: string) => string;
   hopOn: (hop: string, date: string, isToday: boolean) => string;
   nextHop: (date: string, inDays: number) => string;
   startsIn: (season: number, d: number) => string;
@@ -34,12 +34,12 @@ export const words: Record<Lang, Words> = {
   en: {
     weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
     dayNames: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-    months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     season: (n) => `Season ${n}`,
     skip: (n) => `Skip ${n}`,
     hop: (n) => `Hop ${n}`,
-    span: (l, from, to, d) => `${l}: ${from} to ${to} · ${enDays(d)} left`,
-    date: (w, d, m) => `${w} ${m} ${d}`,
+    span: (l, from, to, d) => `${l}: ${from}-${to} · ${d}d left`,
+    day: (m, d) => `${m}/${d}`,
+    date: (w, d) => `${w} ${d}`,
     hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · today!" : ""}`,
     nextHop: (date, n) => `next hop: ${date}, in ${enDays(n)}`,
     startsIn: (s, d) => `Season ${s} starts in ${enDays(d)}`,
@@ -57,12 +57,12 @@ export const words: Record<Lang, Words> = {
   es: {
     weekdays: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
     dayNames: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
-    months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
     season: (n) => `Temporada ${n}`,
     skip: (n) => `Skip ${n}`,
     hop: (n) => `Hop ${n}`,
-    span: (l, from, to, d) => `${l}: del ${from} al ${to} · ${esLeft(d)}`,
-    date: (w, d, m) => `${w} ${d} ${m}`,
+    span: (l, from, to, d) => `${l}: ${from}-${to} · ${d === 1 ? "queda" : "quedan"} ${d}d`,
+    day: (m, d) => `${d}/${m}`,
+    date: (w, d) => `${w} ${d}`,
     hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · ¡hoy!" : ""}`,
     nextHop: (date, n) => `próximo hop: ${date}, en ${esDays(n)}`,
     startsIn: (s, d) => `La Temporada ${s} empieza en ${esDays(d)}`,
