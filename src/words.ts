@@ -18,6 +18,7 @@ export interface Words {
   after: (season: number) => string;
   hopMark: string;
   today: (date: string) => string;
+  hopDays: (dates: string) => string;
   copy: string;
   copyFor: (hop: number, date: string) => string;
   copied: string;
@@ -46,6 +47,7 @@ export const words: Record<Lang, Words> = {
     after: (s) => `Season ${s} is complete. Season ${s + 1} isn't written yet.`,
     hopMark: "* = hop day",
     today: (date) => `today is ${date}`,
+    hopDays: (dates) => `hop days this skip: ${dates}`,
     copy: "copy for the hop message",
     copyFor: (h, date) => `numbers for Hop ${h}, ${date}`,
     copied: "copied",
@@ -59,7 +61,7 @@ export const words: Record<Lang, Words> = {
     season: (n) => `Temporada ${n}`,
     skip: (n) => `Skip ${n}`,
     hop: (n) => `Hop ${n}`,
-    span: (l, from, to, d) => `${l}: ${from} al ${to} · ${esLeft(d)}`,
+    span: (l, from, to, d) => `${l}: del ${from} al ${to} · ${esLeft(d)}`,
     date: (w, d, m) => `${w} ${d} ${m}`,
     hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · ¡hoy!" : ""}`,
     nextHop: (date, n) => `próximo hop: ${date}, en ${esDays(n)}`,
@@ -68,6 +70,7 @@ export const words: Record<Lang, Words> = {
     after: (s) => `La Temporada ${s} terminó. La Temporada ${s + 1} todavía no está escrita.`,
     hopMark: "* = día de hop",
     today: (date) => `hoy es ${date}`,
+    hopDays: (dates) => `días de hop de este skip: ${dates}`,
     copy: "copiar para el mensaje del hop",
     copyFor: (h, date) => `números para el Hop ${h}, ${date}`,
     copied: "copiado",

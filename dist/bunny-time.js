@@ -1,7 +1,7 @@
 // bunny-time, AGPL-3.0-or-later. Source: https://github.com/bushwickrobotclub/bunny-time
 "use strict";
 (() => {
-  // calendars/brc.ts
+  // calendars/season.ts
   var calendar = {
     season: { number: 1, start: "2026-12-21", end: "2027-03-20" },
     skips: [
@@ -86,6 +86,7 @@
       after: (s) => `Season ${s} is complete. Season ${s + 1} isn't written yet.`,
       hopMark: "* = hop day",
       today: (date) => `today is ${date}`,
+      hopDays: (dates) => `hop days this skip: ${dates}`,
       copy: "copy for the hop message",
       copyFor: (h, date) => `numbers for Hop ${h}, ${date}`,
       copied: "copied",
@@ -99,7 +100,7 @@
       season: (n) => `Temporada ${n}`,
       skip: (n) => `Skip ${n}`,
       hop: (n) => `Hop ${n}`,
-      span: (l, from, to, d) => `${l}: ${from} al ${to} · ${esLeft(d)}`,
+      span: (l, from, to, d) => `${l}: del ${from} al ${to} · ${esLeft(d)}`,
       date: (w, d, m) => `${w} ${d} ${m}`,
       hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · ¡hoy!" : ""}`,
       nextHop: (date, n) => `próximo hop: ${date}, en ${esDays(n)}`,
@@ -108,6 +109,7 @@
       after: (s) => `La Temporada ${s} terminó. La Temporada ${s + 1} todavía no está escrita.`,
       hopMark: "* = día de hop",
       today: (date) => `hoy es ${date}`,
+      hopDays: (dates) => `días de hop de este skip: ${dates}`,
       copy: "copiar para el mensaje del hop",
       copyFor: (h, date) => `números para el Hop ${h}, ${date}`,
       copied: "copiado",
@@ -171,7 +173,7 @@
     };
     const span = (label, x, left) => w.span(label, short(x.start), short(x.end), left);
     const upcoming = () => s.next ? [w.nextHop(formatDate(w, s.next.date), daysBetween(today, s.next.date))] : [];
-    if (s.phase === "before") view.lines = [w.startsIn(season, s.startsIn)];
+    if (s.phase === "before") view.lines = [w.startsIn(season, s.startsIn), span(w.season(season), cal.season, daysBetween(today, cal.season.end))];
     else if (s.phase === "after") view.lines = [w.after(season)];
     else if (s.phase === "rest") {
       view.lines = [w.rest, span(w.season(season), cal.season, s.seasonLeft)];
@@ -187,6 +189,7 @@
       ];
       view.art = path(w, skip, skip.hops, today);
       view.legend = w.hopMark;
+      view.spokenToday += `. ${w.hopDays(skip.hops.map((h) => formatDate(w, h)).join(", "))}`;
     }
     return view;
   }

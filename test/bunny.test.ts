@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
-import { calendar as cal } from "../calendars/brc.ts";
+import { calendar as cal } from "../calendars/season.ts";
 import { dayNumber, isoFromDayNumber, localIso, nextHop, stateOn } from "../src/calendar.ts";
 import { BUNNY, copyText, path, viewOn } from "../src/view.ts";
 import { words } from "../src/words.ts";
@@ -147,15 +147,15 @@ test("season, skip and hop show their dates and days left", () => {
     "next hop: Sun Dec 27, in 3 days",
   ]);
   assert.deepEqual(viewOn(cal, "es", "2026-12-23").lines, [
-    "Temporada 1: 21 dic al 20 mar · quedan 87 días",
-    "Skip 1: 21 dic al 3 ene · quedan 11 días",
+    "Temporada 1: del 21 dic al 20 mar · quedan 87 días",
+    "Skip 1: del 21 dic al 3 ene · quedan 11 días",
     "Hop 1: mié 23 dic · ¡hoy!",
   ]);
 });
 
 test("the engine has no club in it", () => {
   for (const file of readdirSync("src")) {
-    assert.doesNotMatch(readFileSync(`src/${file}`, "utf8"), /bushwick|robot|brc(?!\.ts)|\b20\d\d-\d\d-\d\d\b/i, file);
+    assert.doesNotMatch(readFileSync(`src/${file}`, "utf8"), /bushwick|robot|brc|\b20\d\d-\d\d-\d\d\b/i, file);
   }
 });
 

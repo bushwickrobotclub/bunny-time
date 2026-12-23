@@ -1,5 +1,5 @@
 // Browser entry: fills <div id="bunny-time"> in the language of the page.
-import { calendar } from "../calendars/brc.ts";
+import { calendar } from "../calendars/season.ts";
 import { localIso } from "./calendar.ts";
 import { viewOn } from "./view.ts";
 import { words, type Lang } from "./words.ts";

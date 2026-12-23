@@ -25,6 +25,6 @@ for (const lang of ["en", "es"]) {
   const page = readFileSync(args.shell ? `${args.shell}/${lang}.html` : "default/page.html", "utf8");
   if (!page.includes("{{script}}")) throw new Error(`the ${lang} shell has no {{script}}`);
   mkdirSync(`${args.out}/${lang}`, { recursive: true });
-  writeFileSync(`${args.out}/${lang}/index.html`, page.replace("{{lang}}", lang).replace("{{script}}", () => script));
+  writeFileSync(`${args.out}/${lang}/index.html`, page.replaceAll("{{lang}}", lang).replace("{{script}}", () => script));
 }
 writeFileSync(`${args.out}/bunny-time.js`, script);

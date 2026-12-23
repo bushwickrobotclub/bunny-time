@@ -74,7 +74,7 @@ export function viewOn(cal: Calendar, lang: Lang, today: string): View {
   const span = (label: string, x: Span, left: number) => w.span(label, short(x.start), short(x.end), left);
   const upcoming = () =>
     s.next ? [w.nextHop(formatDate(w, s.next.date), daysBetween(today, s.next.date))] : [];
-  if (s.phase === "before") view.lines = [w.startsIn(season, s.startsIn)];
+  if (s.phase === "before") view.lines = [w.startsIn(season, s.startsIn), span(w.season(season), cal.season, daysBetween(today, cal.season.end))];
   else if (s.phase === "after") view.lines = [w.after(season)];
   else if (s.phase === "rest") {
     view.lines = [w.rest, span(w.season(season), cal.season, s.seasonLeft)];
@@ -90,6 +90,7 @@ export function viewOn(cal: Calendar, lang: Lang, today: string): View {
     ];
     view.art = path(w, skip, skip.hops, today);
     view.legend = w.hopMark;
+    view.spokenToday += `. ${w.hopDays(skip.hops.map((h) => formatDate(w, h)).join(", "))}`;
   }
   return view;
 }
