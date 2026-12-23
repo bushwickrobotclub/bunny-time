@@ -137,6 +137,20 @@ test("path stays narrow enough for a phone, in both languages, every day", () =>
   }
 });
 
+test("season, skip and hop show their dates and days left", () => {
+  assert.deepEqual(viewOn(cal, "en", "2026-12-24").lines, [
+    "Season 1: Dec 21 to Mar 20 · 86 days left",
+    "Skip 1: Dec 21 to Jan 3 · 10 days left",
+    "Hop 1: Wed Dec 23",
+    "next hop: Sun Dec 27, in 3 days",
+  ]);
+  assert.deepEqual(viewOn(cal, "es", "2026-12-23").lines, [
+    "Temporada 1: 21 dic al 20 mar · quedan 87 días",
+    "Skip 1: 21 dic al 3 ene · quedan 11 días",
+    "Hop 1: mié 23 dic · ¡hoy!",
+  ]);
+});
+
 test("the engine has no club in it", () => {
   for (const file of readdirSync("src")) {
     assert.doesNotMatch(readFileSync(`src/${file}`, "utf8"), /bushwick|robot|brc(?!\.ts)|\b20\d\d-\d\d-\d\d\b/i, file);

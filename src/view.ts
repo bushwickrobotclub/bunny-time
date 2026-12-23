@@ -8,7 +8,7 @@ const FACE = 3; // column of the bunny's middle
 
 export function formatDate(w: Words, iso: string): string {
   const d = new Date(dayNumber(iso) * 86_400_000);
-  return w.date(w.weekdays[(d.getUTCDay() + 6) % 7]!, d.getUTCDate(), w.months[d.getUTCMonth()]!);
+  return w.date(w.dayNames[(d.getUTCDay() + 6) % 7]!, d.getUTCDate(), w.months[d.getUTCMonth()]!);
 }
 
 /** Monday-to-Sunday rows of day numbers, with the bunny under today. */
@@ -67,17 +67,27 @@ export function viewOn(cal: Calendar, lang: Lang, today: string): View {
     spokenToday: w.today(formatDate(w, today)),
     copy: text && s.next ? { text, label: w.copyFor(s.next.hop, formatDate(w, s.next.date)) } : null,
   };
+  const short = (iso: string) => {
+    const [, m, d] = iso.split("-").map(Number);
+    return lang === "en" ? `${w.months[m! - 1]} ${d}` : `${d} ${w.months[m! - 1]}`;
+  };
+  const span = (label: string, x: Span, left: number) => w.span(label, short(x.start), short(x.end), left);
   const upcoming = () =>
     s.next ? [w.nextHop(formatDate(w, s.next.date), daysBetween(today, s.next.date))] : [];
   if (s.phase === "before") view.lines = [w.startsIn(season, s.startsIn)];
   else if (s.phase === "after") view.lines = [w.after(season)];
   else if (s.phase === "rest") {
-    view.lines = [w.rest, w.seasonLeft(s.seasonLeft)];
+    view.lines = [w.rest, span(w.season(season), cal.season, s.seasonLeft)];
     view.art = path(w, cal.rest, [], today);
   } else {
     view.title = [w.season(season), w.skip(s.skip), ...(s.hop ? [w.hop(s.hop)] : [])].join(" · ");
-    view.lines = [w.seasonLeft(s.seasonLeft), w.skipLeft(s.skipLeft), ...(s.hopToday ? [w.hopToday] : upcoming())];
     const skip = cal.skips[s.skip - 1]!;
+    view.lines = [
+      span(w.season(season), cal.season, s.seasonLeft),
+      span(w.skip(s.skip), skip, s.skipLeft),
+      ...(s.hop ? [w.hopOn(w.hop(s.hop), formatDate(w, skip.hops[s.hop - 1]!), s.hopToday)] : []),
+      ...(s.hopToday ? [] : upcoming()),
+    ];
     view.art = path(w, skip, skip.hops, today);
     view.legend = w.hopMark;
   }
