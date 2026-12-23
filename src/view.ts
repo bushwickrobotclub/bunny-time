@@ -8,16 +8,16 @@ const FACE = 3; // column of the bunny's middle
 
 export function formatDate(w: Words, iso: string): string {
   const d = new Date(dayNumber(iso) * 86_400_000);
-  return w.date(w.dayNames[(d.getUTCDay() + 6) % 7]!, d.getUTCDate(), w.months[d.getUTCMonth()]!);
+  return w.date(w.dayNames[d.getUTCDay()]!, d.getUTCDate(), w.months[d.getUTCMonth()]!);
 }
 
-/** Monday-to-Sunday rows of day numbers, with the bunny under today. */
+/** Sunday-to-Saturday rows of day numbers, with the bunny under today. */
 export function path(w: Words, span: Span, hops: string[], today: string): string {
   const lines = [w.weekdays.map((d) => ` ${d} `).join("").trimEnd()];
   const first = dayNumber(span.start);
   const last = dayNumber(span.end);
-  const monday = (new Date(first * 86_400_000).getUTCDay() + 6) % 7;
-  for (let weekStart = first - monday; weekStart <= last; weekStart += 7) {
+  const lead = new Date(first * 86_400_000).getUTCDay(); // days back to Sunday
+  for (let weekStart = first - lead; weekStart <= last; weekStart += 7) {
     let row = "";
     let under = -1;
     for (let col = 0; col < 7; col++) {

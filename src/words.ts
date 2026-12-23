@@ -3,9 +3,9 @@
 export type Lang = "en" | "es";
 
 export interface Words {
-  weekdays: string[]; // Monday first
+  weekdays: string[]; // Sunday first
   months: string[];
-  dayNames: string[]; // Monday first, for sentences
+  dayNames: string[]; // Sunday first, for sentences
   season: (n: number) => string;
   skip: (n: number) => string;
   hop: (n: number) => string;
@@ -32,8 +32,8 @@ const esLeft = (d: number) => (d === 1 ? "queda 1 día" : `quedan ${d} días`);
 
 export const words: Record<Lang, Words> = {
   en: {
-    weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
-    dayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+    dayNames: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     season: (n) => `Season ${n}`,
     skip: (n) => `Skip ${n}`,
@@ -55,8 +55,8 @@ export const words: Record<Lang, Words> = {
     anchors: (s, sl, k, kl) => `🕐 Season ${s}: ${sl}d left · Skip ${k}: ${kl}d left`,
   },
   es: {
-    weekdays: ["Lu", "Ma", "Mi", "Ju", "Vi", "Sa", "Do"],
-    dayNames: ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"],
+    weekdays: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
+    dayNames: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
     months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
     season: (n) => `Temporada ${n}`,
     skip: (n) => `Skip ${n}`,

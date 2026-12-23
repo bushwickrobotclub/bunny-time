@@ -119,12 +119,13 @@ test("the bunny is exactly hers, and sits under today", () => {
   assert.equal(
     path(words.en, skip, skip.hops, "2026-12-23"),
     [
-      " Mo  Tu  We  Th  Fr  Sa  Su",
-      " 21  22  23* 24  25  26  27*",
-      "        (\\(\\",
-      "        (._.)",
-      "       c(___)",
-      " 28  29  30* 31  1   2   3*",
+      " Su  Mo  Tu  We  Th  Fr  Sa",
+      "     21  22  23* 24  25  26",
+      "            (\\(\\",
+      "            (._.)",
+      "           c(___)",
+      " 27* 28  29  30* 31  1   2",
+      " 3*",
     ].join("\n"),
   );
 });

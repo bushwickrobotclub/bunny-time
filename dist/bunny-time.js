@@ -71,8 +71,8 @@
   var esLeft = (d) => d === 1 ? "queda 1 día" : `quedan ${d} días`;
   var words = {
     en: {
-      weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
-      dayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+      dayNames: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
       months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
       season: (n) => `Season ${n}`,
       skip: (n) => `Skip ${n}`,
@@ -94,8 +94,8 @@
       anchors: (s, sl, k, kl) => `🕐 Season ${s}: ${sl}d left · Skip ${k}: ${kl}d left`
     },
     es: {
-      weekdays: ["Lu", "Ma", "Mi", "Ju", "Vi", "Sa", "Do"],
-      dayNames: ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"],
+      weekdays: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
+      dayNames: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
       months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
       season: (n) => `Temporada ${n}`,
       skip: (n) => `Skip ${n}`,
@@ -124,14 +124,14 @@
   var FACE = 3;
   function formatDate(w, iso) {
     const d = new Date(dayNumber(iso) * 864e5);
-    return w.date(w.dayNames[(d.getUTCDay() + 6) % 7], d.getUTCDate(), w.months[d.getUTCMonth()]);
+    return w.date(w.dayNames[d.getUTCDay()], d.getUTCDate(), w.months[d.getUTCMonth()]);
   }
   function path(w, span, hops, today) {
     const lines = [w.weekdays.map((d) => ` ${d} `).join("").trimEnd()];
     const first = dayNumber(span.start);
     const last = dayNumber(span.end);
-    const monday = (new Date(first * 864e5).getUTCDay() + 6) % 7;
-    for (let weekStart = first - monday; weekStart <= last; weekStart += 7) {
+    const lead = new Date(first * 864e5).getUTCDay();
+    for (let weekStart = first - lead; weekStart <= last; weekStart += 7) {
       let row = "";
       let under = -1;
       for (let col = 0; col < 7; col++) {
