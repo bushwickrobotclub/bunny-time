@@ -9,6 +9,9 @@ One small static page, English and Spanish, no server, no tracking.
 
     npm install
     npm test
+    npm run typecheck
     npm run build
+
+Your own look: `node build.ts --shell <dir> --out <dir>`, with `en.html` and `es.html` in the shell dir.
 
 License: AGPL-3.0-or-later.

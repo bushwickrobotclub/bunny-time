@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { calendar as cal } from "../calendars/brc.ts";
 import { dayNumber, isoFromDayNumber, localIso, nextHop, stateOn } from "../src/calendar.ts";
@@ -154,5 +156,17 @@ test("season, skip and hop show their dates and days left", () => {
 test("the engine has no club in it", () => {
   for (const file of readdirSync("src")) {
     assert.doesNotMatch(readFileSync(`src/${file}`, "utf8"), /bushwick|robot|brc(?!\.ts)|\b20\d\d-\d\d-\d\d\b/i, file);
+  }
+});
+
+test("the committed dist/ is what the sources build", () => {
+  const out = mkdtempSync(`${tmpdir()}/bunny-`);
+  try {
+    execFileSync(process.execPath, ["build.ts", "--out", out]);
+    for (const f of ["bunny-time.js", "en/index.html", "es/index.html"]) {
+      assert.equal(readFileSync(`dist/${f}`, "utf8"), readFileSync(`${out}/${f}`, "utf8"), f);
+    }
+  } finally {
+    rmSync(out, { recursive: true });
   }
 });
