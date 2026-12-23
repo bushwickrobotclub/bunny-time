@@ -87,7 +87,7 @@
       after: (s) => `Season ${s} is complete. Season ${s + 1} isn't written yet.`,
       hopMark: "* = hop day",
       today: (date) => `today is ${date}`,
-      hopDays: (dates) => `hop days this skip: ${dates}`,
+      hopDays: (dates) => `hop days this week: ${dates}`,
       copy: "copy for the hop message",
       copyFor: (h, date) => `numbers for Hop ${h}, ${date}`,
       copied: "copied",
@@ -110,7 +110,7 @@
       after: (s) => `La Temporada ${s} terminó. La Temporada ${s + 1} todavía no está escrita.`,
       hopMark: "* = día de hop",
       today: (date) => `hoy es ${date}`,
-      hopDays: (dates) => `días de hop de este skip: ${dates}`,
+      hopDays: (dates) => `días de hop de esta semana: ${dates}`,
       copy: "copiar para el mensaje del hop",
       copyFor: (h, date) => `números para el Hop ${h}, ${date}`,
       copied: "copiado",
@@ -128,27 +128,17 @@
     return w.date(w.dayNames[d.getUTCDay()], w.day(d.getUTCMonth() + 1, d.getUTCDate()));
   }
   function path(w, span, hops, today) {
-    const lines = [w.weekdays.map((d) => ` ${d} `).join("").trimEnd()];
-    const first = dayNumber(span.start);
-    const last = dayNumber(span.end);
-    const lead = new Date(first * 864e5).getUTCDay();
-    for (let weekStart = first - lead; weekStart <= last; weekStart += 7) {
-      let row = "";
-      let under = -1;
-      for (let col = 0; col < 7; col++) {
-        const n = weekStart + col;
-        const iso = isoFromDayNumber(n);
-        if (n < first || n > last) row += " ".repeat(CELL);
-        else row += " " + (String(Number(iso.slice(8))) + (hops.includes(iso) ? "*" : "")).padEnd(CELL - 1);
-        if (iso === today) under = col;
-      }
-      lines.push(row.trimEnd());
-      if (under >= 0) {
-        const pad = " ".repeat(Math.max(0, under * CELL + 2 - FACE));
-        lines.push(...BUNNY.map((l) => pad + l));
-      }
+    const now = dayNumber(today);
+    const sunday = now - new Date(now * 864e5).getUTCDay();
+    let row = "";
+    for (let n = sunday; n < sunday + 7; n++) {
+      const iso = isoFromDayNumber(n);
+      if (iso < span.start || iso > span.end) row += " ".repeat(CELL);
+      else row += " " + (String(Number(iso.slice(8))) + (hops.includes(iso) ? "*" : "")).padEnd(CELL - 1);
     }
-    return lines.join("\n");
+    const pad = " ".repeat(Math.max(0, (now - sunday) * CELL + 2 - FACE));
+    const head = w.weekdays.map((d) => ` ${d} `).join("").trimEnd();
+    return [head, row.trimEnd(), ...BUNNY.map((l) => pad + l)].join("\n");
   }
   function copyText(cal, s) {
     const n = s.next;
@@ -173,12 +163,14 @@
       return w.day(m, d);
     };
     const span = (label, x, left) => w.span(label, short(x.start), short(x.end), left);
+    const hops = cal.skips.flatMap((x) => x.hops);
     const upcoming = () => s.next ? [w.nextHop(formatDate(w, s.next.date), daysBetween(today, s.next.date))] : [];
     if (s.phase === "before") view.lines = [w.startsIn(season, s.startsIn), span(w.season(season), cal.season, daysBetween(today, cal.season.end))];
     else if (s.phase === "after") view.lines = [w.after(season)];
     else if (s.phase === "rest") {
       view.lines = [w.rest, span(w.season(season), cal.season, s.seasonLeft)];
-      view.art = path(w, cal.rest, [], today);
+      view.art = path(w, cal.season, hops, today);
+      view.legend = w.hopMark;
     } else {
       view.title = [w.season(season), w.skip(s.skip), ...s.hop ? [w.hop(s.hop)] : []].join(" · ");
       const skip = cal.skips[s.skip - 1];
@@ -188,9 +180,11 @@
         ...s.hop ? [w.hopOn(w.hop(s.hop), formatDate(w, skip.hops[s.hop - 1]), s.hopToday)] : [],
         ...s.hopToday ? [] : upcoming()
       ];
-      view.art = path(w, skip, skip.hops, today);
+      view.art = path(w, cal.season, hops, today);
       view.legend = w.hopMark;
-      view.spokenToday += `. ${w.hopDays(skip.hops.map((h) => formatDate(w, h)).join(", "))}`;
+      const week = (iso) => dayNumber(iso) - new Date(dayNumber(iso) * 864e5).getUTCDay();
+      const thisWeek = hops.filter((h) => week(h) === week(today)).map((h) => formatDate(w, h));
+      view.spokenToday += `. ${w.hopDays(thisWeek.join(", "))}`;
     }
     return view;
   }

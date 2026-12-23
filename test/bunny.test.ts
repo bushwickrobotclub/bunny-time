@@ -115,19 +115,19 @@ test("copy text: next hop's numbers, today's on a hop day, EN then ES", () => {
 
 test("the bunny is exactly hers, and sits under today", () => {
   assert.deepEqual(BUNNY, [" (\\(\\", " (._.)", "c(___)"]);
-  const skip = cal.skips[0]!;
+  const hops = cal.skips.flatMap((x) => x.hops);
   assert.equal(
-    path(words.en, skip, skip.hops, "2026-12-23"),
+    path(words.en, cal.season, hops, "2026-12-23"),
     [
       " Su  Mo  Tu  We  Th  Fr  Sa",
       "     21  22  23* 24  25  26",
       "            (\\(\\",
       "            (._.)",
       "           c(___)",
-      " 27* 28  29  30* 31  1   2",
-      " 3*",
     ].join("\n"),
   );
+  // The next week replaces it, across the skip and year boundary.
+  assert.equal(path(words.en, cal.season, hops, "2027-01-03").split("\n")[1], " 3*  4   5   6*  7   8   9");
 });
 
 test("path stays narrow enough for a phone, in both languages, every day", () => {
