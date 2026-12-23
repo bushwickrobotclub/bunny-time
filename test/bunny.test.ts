@@ -171,3 +171,9 @@ test("the committed dist/ is what the sources build", () => {
     rmSync(out, { recursive: true });
   }
 });
+
+test("the version has a changelog entry and shows on the page", () => {
+  const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
+  assert.match(readFileSync("CHANGELOG.md", "utf8"), new RegExp(`^## \\[${version.replaceAll(".", "\\.")}\\]`, "m"));
+  assert.ok(readFileSync("dist/en/index.html", "utf8").includes(`<small>${version}</small>`));
+});
