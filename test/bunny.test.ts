@@ -148,9 +148,9 @@ test("season, skip and hop show their dates and days left", () => {
     "next hop: Sun 12/27, in 3 days",
   ]);
   assert.deepEqual(viewOn(cal, "es", "2026-12-23").lines, [
-    "Temporada 1: 21/12-20/3 · quedan 87d",
-    "Skip 1: 21/12-3/1 · quedan 11d",
-    "Hop 1: mié 23/12 · ¡hoy!",
+    "Temporada 1: 21 dic-20 mar · quedan 87d",
+    "Skip 1: 21 dic-3 ene · quedan 11d",
+    "Hop 1: mié 23 dic · ¡hoy!",
   ]);
 });
 

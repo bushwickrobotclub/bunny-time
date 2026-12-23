@@ -9,7 +9,7 @@ export interface Words {
   skip: (n: number) => string;
   hop: (n: number) => string;
   span: (label: string, from: string, to: string, d: number) => string;
-  day: (month: number, day: number) => string; // short numeric date
+  day: (month: number, day: number) => string; // short date; Spanish names the month, so it can't be misread in the US
   date: (weekday: string, day: string) => string;
   hopOn: (hop: string, date: string, isToday: boolean) => string;
   nextHop: (date: string, inDays: number) => string;
@@ -26,6 +26,7 @@ export interface Words {
   anchors: (season: number, seasonLeft: number, skip: number, skipLeft: number) => string;
 }
 
+const esMonths = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const enDays = (d: number) => (d === 1 ? "1 day" : `${d} days`);
 const esDays = (d: number) => (d === 1 ? "1 día" : `${d} días`);
 const esLeft = (d: number) => (d === 1 ? "queda 1 día" : `quedan ${d} días`);
@@ -61,7 +62,7 @@ export const words: Record<Lang, Words> = {
     skip: (n) => `Skip ${n}`,
     hop: (n) => `Hop ${n}`,
     span: (l, from, to, d) => `${l}: ${from}-${to} · ${d === 1 ? "queda" : "quedan"} ${d}d`,
-    day: (m, d) => `${d}/${m}`,
+    day: (m, d) => `${d} ${esMonths[m - 1]}`,
     date: (w, d) => `${w} ${d}`,
     hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · ¡hoy!" : ""}`,
     nextHop: (date, n) => `próximo hop: ${date}, en ${esDays(n)}`,

@@ -66,6 +66,7 @@
   }
 
   // src/words.ts
+  var esMonths = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   var enDays = (d) => d === 1 ? "1 day" : `${d} days`;
   var esDays = (d) => d === 1 ? "1 día" : `${d} días`;
   var esLeft = (d) => d === 1 ? "queda 1 día" : `quedan ${d} días`;
@@ -100,7 +101,7 @@
       skip: (n) => `Skip ${n}`,
       hop: (n) => `Hop ${n}`,
       span: (l, from, to, d) => `${l}: ${from}-${to} · ${d === 1 ? "queda" : "quedan"} ${d}d`,
-      day: (m, d) => `${d}/${m}`,
+      day: (m, d) => `${d} ${esMonths[m - 1]}`,
       date: (w, d) => `${w} ${d}`,
       hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · ¡hoy!" : ""}`,
       nextHop: (date, n) => `próximo hop: ${date}, en ${esDays(n)}`,
