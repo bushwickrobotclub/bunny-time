@@ -8,12 +8,12 @@ export interface Words {
   season: (n: number) => string;
   skip: (n: number) => string;
   hop: (n: number) => string;
-  span: (label: string, from: string, to: string, d: number) => string;
+  range: (from: string, to: string) => string;
+  left: (d: number) => string;
+  inDays: (d: number) => string;
+  hopToday: string;
   day: (month: number, day: number) => string; // short date; Spanish names the month, so it can't be misread in the US
   date: (weekday: string, day: string) => string;
-  hopOn: (hop: string, date: string, isToday: boolean) => string;
-  nextHop: (date: string, inDays: number) => string;
-  startsIn: (season: number, d: number) => string;
   rest: string;
   after: (season: number) => string;
   hopMark: string;
@@ -23,7 +23,7 @@ export interface Words {
   copyFor: (hop: number, date: string) => string;
   copied: string;
   copyFailed: string;
-  anchors: (season: number, seasonLeft: number, skip: number, skipLeft: number) => string;
+  anchors: (skip: number, skipLeft: number, season: number, seasonLeft: number) => string;
 }
 
 const esMonths = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -38,12 +38,12 @@ export const words: Record<Lang, Words> = {
     season: (n) => `Jump ${n}`,
     skip: (n) => `Skip ${n}`,
     hop: (n) => `Hop ${n}`,
-    span: (l, from, to, d) => `${l}: ${from}-${to} · ${d}d left`,
+    range: (from, to) => `${from}–${to}`,
+    left: (d) => `${d}d left`,
+    inDays: (d) => `in ${enDays(d)}`,
+    hopToday: "today!",
     day: (m, d) => `${m}/${d}`,
     date: (w, d) => `${w} ${d}`,
-    hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · today!" : ""}`,
-    nextHop: (date, n) => `next hop: ${date}, in ${enDays(n)}`,
-    startsIn: (s, d) => `Jump ${s} starts in ${enDays(d)}`,
     rest: "rest days: rest, vision, plan",
     after: (s) => `Jump ${s} is complete. Jump ${s + 1} isn't written yet.`,
     hopMark: "* = hop day",
@@ -53,7 +53,7 @@ export const words: Record<Lang, Words> = {
     copyFor: (h, date) => `numbers for Hop ${h}, ${date}`,
     copied: "copied",
     copyFailed: "couldn't copy: select the text above",
-    anchors: (s, sl, k, kl) => `🕐 Jump ${s}: ${sl}d left · Skip ${k}: ${kl}d left`,
+    anchors: (k, kl, s, sl) => `🕐 Skip ${k}: ${kl}d left · Jump ${s}: ${sl}d left`,
   },
   es: {
     weekdays: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
@@ -61,12 +61,12 @@ export const words: Record<Lang, Words> = {
     season: (n) => `Jump ${n}`,
     skip: (n) => `Skip ${n}`,
     hop: (n) => `Hop ${n}`,
-    span: (l, from, to, d) => `${l}: ${from}-${to} · ${d === 1 ? "queda" : "quedan"} ${d}d`,
+    range: (from, to) => `${from}–${to}`,
+    left: (d) => `${d === 1 ? "queda" : "quedan"} ${d}d`,
+    inDays: (d) => `en ${esDays(d)}`,
+    hopToday: "¡hoy!",
     day: (m, d) => `${d} ${esMonths[m - 1]}`,
     date: (w, d) => `${w} ${d}`,
-    hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · ¡hoy!" : ""}`,
-    nextHop: (date, n) => `próximo hop: ${date}, en ${esDays(n)}`,
-    startsIn: (s, d) => `El Jump ${s} empieza en ${esDays(d)}`,
     rest: "días de descanso: descansar, imaginar, planear",
     after: (s) => `El Jump ${s} terminó. El Jump ${s + 1} todavía no está escrito.`,
     hopMark: "* = día de hop",
@@ -76,6 +76,6 @@ export const words: Record<Lang, Words> = {
     copyFor: (h, date) => `números para el Hop ${h}, ${date}`,
     copied: "copiado",
     copyFailed: "no se pudo copiar: selecciona el texto de arriba",
-    anchors: (s, sl, k, kl) => `🕐 Jump ${s}: ${esLeft(sl)} · Skip ${k}: ${esLeft(kl)}`,
+    anchors: (k, kl, s, sl) => `🕐 Skip ${k}: ${esLeft(kl)} · Jump ${s}: ${esLeft(sl)}`,
   },
 };

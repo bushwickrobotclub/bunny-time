@@ -8,9 +8,21 @@
 <style>
 body{font-family:monospace;max-width:30rem;margin:2rem auto;padding:0 1rem}
 pre{overflow-x:auto}
-.bt-title{font-size:min(1.25rem,calc((100vw - 2rem) / 18))}
-.bt-line{font-size:min(1rem,calc((100vw - 2rem) / 22));margin:.25rem 0}
-:lang(es) .bt-line{font-size:min(1rem,calc((100vw - 2rem) / 24))}
+#bunny-time{container-type:inline-size}
+.bt-now dd{margin:0}
+.bt-now{display:table;width:100%;border-collapse:collapse;font-size:min(1rem,calc(100cqi / 19.5))}
+.bt-unit{display:table-row;border-bottom:1px solid #8888}
+.bt-name,.bt-dates,.bt-when{display:table-cell;padding:.5rem 1ch .5rem 0;white-space:nowrap}
+.bt-name{font-weight:700}
+.bt-when{padding-right:0;text-align:right;opacity:.75}
+.bt-copy{width:100%}
+@container (min-width:28rem){
+  .bt-now{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+  .bt-unit{display:block;border:0}
+  .bt-name,.bt-dates,.bt-when{display:block;padding:0;text-align:left}
+  .bt-name{font-size:1.25rem;border-bottom:1px solid;padding-bottom:.25rem;margin-bottom:.4rem}
+  .bt-copy{width:auto}
+}
 .bt-anchors{white-space:pre-wrap}
 .bt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>

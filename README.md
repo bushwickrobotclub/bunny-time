@@ -1,11 +1,11 @@
 # bunny time
 
-What bunny time is it? A jump is a season, a skip is two weeks, a hop is a check-in.
+What bunny time is it? A hop is a check-in, a skip is two weeks, a jump is a season.
 One small static page, English and Spanish, no server, no tracking.
 
 - `calendars/` the dates (change these for your group)
 - `src/` the engine
-- `default/` a plain page around it
+- `default/` a plain page around it; its CSS lays out hop, skip and jump as columns, or rows on a phone
 
     npm install
     npm test

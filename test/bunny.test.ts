@@ -104,12 +104,12 @@ test("today is the visitor's date, wherever they are", () => {
 
 test("copy text: next hop's numbers, today's on a hop day, EN then ES", () => {
   const hop2 =
-    "🕐 Jump 1: 83d left · Skip 1: 7d left\n🕐 Jump 1: quedan 83 días · Skip 1: quedan 7 días";
+    "🕐 Skip 1: 7d left · Jump 1: 83d left\n🕐 Skip 1: quedan 7 días · Jump 1: quedan 83 días";
   assert.equal(copyText(cal, stateOn(cal, "2026-12-24")), hop2);
   assert.equal(copyText(cal, stateOn(cal, "2026-12-27")), hop2);
   assert.equal(
     copyText(cal, stateOn(cal, "2027-01-04")),
-    "🕐 Jump 1: 73d left · Skip 2: 11d left\n🕐 Jump 1: quedan 73 días · Skip 2: quedan 11 días",
+    "🕐 Skip 2: 11d left · Jump 1: 73d left\n🕐 Skip 2: quedan 11 días · Jump 1: quedan 73 días",
   );
 });
 
@@ -117,8 +117,9 @@ test("the bunny is exactly hers, and sits under today", () => {
   assert.deepEqual(BUNNY, [" (\\(\\", " (._.)", "c(___)"]);
   const hops = cal.skips.flatMap((x) => x.hops);
   assert.equal(
-    path(words.en, cal.season, hops, "2026-12-23"),
+    path(words.en, "Winter 2027", cal.season, hops, "2026-12-23"),
     [
+      "        Winter 2027",
       " Su  Mo  Tu  We  Th  Fr  Sa",
       "     21  22  23* 24  25  26",
       "            (\\(\\",
@@ -127,7 +128,7 @@ test("the bunny is exactly hers, and sits under today", () => {
     ].join("\n"),
   );
   // The next week replaces it, across the skip and year boundary.
-  assert.equal(path(words.en, cal.season, hops, "2027-01-03").split("\n")[1], " 3*  4   5   6*  7   8   9");
+  assert.equal(path(words.en, "Winter 2027", cal.season, hops, "2027-01-03").split("\n")[2], " 3*  4   5   6*  7   8   9");
 });
 
 test("path stays narrow enough for a phone, in both languages, every day", () => {
@@ -140,18 +141,32 @@ test("path stays narrow enough for a phone, in both languages, every day", () =>
   }
 });
 
-test("season, skip and hop show their dates and days left", () => {
-  assert.deepEqual(viewOn(cal, "en", "2026-12-24").lines, [
-    "Jump 1: 12/21-3/20 · 86d left",
-    "Skip 1: 12/21-1/3 · 10d left",
-    "Hop 1: Wed 12/23",
-    "next hop: Sun 12/27, in 3 days",
-  ]);
-  assert.deepEqual(viewOn(cal, "es", "2026-12-23").lines, [
-    "Jump 1: 21 dic-20 mar · quedan 87d",
-    "Skip 1: 21 dic-3 ene · quedan 11d",
-    "Hop 1: mié 23 dic · ¡hoy!",
-  ]);
+const units = (lang: "en" | "es", d: string) => viewOn(cal, lang, d).units.map((u) => [u.name, u.dates, u.when].join(" | "));
+
+test("hop, skip, jump: smallest first, with dates and time left", () => {
+  assert.deepEqual(units("en", "2026-12-27"), ["Hop 2 | Sun 12/27 | today!", "Skip 1 | 12/21–1/3 | 7d left", "Jump 1 | 12/21–3/20 | 83d left"]);
+  assert.deepEqual(units("es", "2026-12-27"), ["Hop 2 | dom 27 dic | ¡hoy!", "Skip 1 | 21 dic–3 ene | quedan 7d", "Jump 1 | 21 dic–20 mar | quedan 83d"]);
+});
+
+test("between hops, the hop is the next one", () => {
+  assert.equal(units("en", "2026-12-28")[0], "Hop 3 | Wed 12/30 | in 2 days");
+  assert.equal(units("es", "2026-12-29")[0], "Hop 3 | mié 30 dic | en 1 día");
+  // First day of a skip, and its last: the hop is today's, the skip has 0 days left.
+  assert.deepEqual(units("en", "2027-01-04").slice(0, 2), ["Hop 1 | Wed 1/6 | in 2 days", "Skip 2 | 1/4–1/17 | 13d left"]);
+  assert.deepEqual(units("en", "2027-01-17").slice(0, 2), ["Hop 4 | Sun 1/17 | today!", "Skip 2 | 1/4–1/17 | 0d left"]);
+});
+
+test("before, rest and after have no hop or skip", () => {
+  assert.deepEqual(units("en", "2026-12-18"), ["Jump 1 | 12/21–3/20 | in 3 days"]);
+  assert.deepEqual(units("es", "2027-03-19"), ["Jump 1 | 21 dic–20 mar | queda 1d"]);
+  assert.equal(viewOn(cal, "en", "2027-03-15").note, words.en.rest);
+  assert.deepEqual(units("en", "2027-03-21"), []);
+  assert.equal(viewOn(cal, "en", "2027-03-21").note, words.en.after(1));
+});
+
+test("the season's name is above the week, in the page's language", () => {
+  assert.equal(viewOn(cal, "en", "2027-03-16").art.split("\n")[0]!.trim(), "Winter 2027");
+  assert.equal(viewOn(cal, "es", "2026-12-27").art.split("\n")[0]!.trim(), "Invierno 2027");
 });
 
 test("the engine has no club in it", () => {

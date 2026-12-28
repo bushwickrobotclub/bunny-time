@@ -8,9 +8,21 @@
 <style>
 body{font-family:monospace;max-width:30rem;margin:2rem auto;padding:0 1rem}
 pre{overflow-x:auto}
-.bt-title{font-size:min(1.25rem,calc((100vw - 2rem) / 18))}
-.bt-line{font-size:min(1rem,calc((100vw - 2rem) / 22));margin:.25rem 0}
-:lang(es) .bt-line{font-size:min(1rem,calc((100vw - 2rem) / 24))}
+#bunny-time{container-type:inline-size}
+.bt-now dd{margin:0}
+.bt-now{display:table;width:100%;border-collapse:collapse;font-size:min(1rem,calc(100cqi / 19.5))}
+.bt-unit{display:table-row;border-bottom:1px solid #8888}
+.bt-name,.bt-dates,.bt-when{display:table-cell;padding:.5rem 1ch .5rem 0;white-space:nowrap}
+.bt-name{font-weight:700}
+.bt-when{padding-right:0;text-align:right;opacity:.75}
+.bt-copy{width:100%}
+@container (min-width:28rem){
+  .bt-now{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+  .bt-unit{display:block;border:0}
+  .bt-name,.bt-dates,.bt-when{display:block;padding:0;text-align:left}
+  .bt-name{font-size:1.25rem;border-bottom:1px solid;padding-bottom:.25rem;margin-bottom:.4rem}
+  .bt-copy{width:auto}
+}
 .bt-anchors{white-space:pre-wrap}
 .bt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
@@ -27,7 +39,7 @@ pre{overflow-x:auto}
 (() => {
   // calendars/season.ts
   var calendar = {
-    season: { number: 1, start: "2026-12-21", end: "2027-03-20" },
+    season: { number: 1, name: { en: "Winter 2027", es: "Invierno 2027" }, start: "2026-12-21", end: "2027-03-20" },
     skips: [
       { start: "2026-12-21", end: "2027-01-03", hops: ["2026-12-23", "2026-12-27", "2026-12-30", "2027-01-03"] },
       { start: "2027-01-04", end: "2027-01-17", hops: ["2027-01-06", "2027-01-10", "2027-01-13", "2027-01-17"] },
@@ -101,12 +113,12 @@ pre{overflow-x:auto}
       season: (n) => `Jump ${n}`,
       skip: (n) => `Skip ${n}`,
       hop: (n) => `Hop ${n}`,
-      span: (l, from, to, d) => `${l}: ${from}-${to} · ${d}d left`,
+      range: (from, to) => `${from}–${to}`,
+      left: (d) => `${d}d left`,
+      inDays: (d) => `in ${enDays(d)}`,
+      hopToday: "today!",
       day: (m, d) => `${m}/${d}`,
       date: (w, d) => `${w} ${d}`,
-      hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · today!" : ""}`,
-      nextHop: (date, n) => `next hop: ${date}, in ${enDays(n)}`,
-      startsIn: (s, d) => `Jump ${s} starts in ${enDays(d)}`,
       rest: "rest days: rest, vision, plan",
       after: (s) => `Jump ${s} is complete. Jump ${s + 1} isn't written yet.`,
       hopMark: "* = hop day",
@@ -116,7 +128,7 @@ pre{overflow-x:auto}
       copyFor: (h, date) => `numbers for Hop ${h}, ${date}`,
       copied: "copied",
       copyFailed: "couldn't copy: select the text above",
-      anchors: (s, sl, k, kl) => `🕐 Jump ${s}: ${sl}d left · Skip ${k}: ${kl}d left`
+      anchors: (k, kl, s, sl) => `🕐 Skip ${k}: ${kl}d left · Jump ${s}: ${sl}d left`
     },
     es: {
       weekdays: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
@@ -124,12 +136,12 @@ pre{overflow-x:auto}
       season: (n) => `Jump ${n}`,
       skip: (n) => `Skip ${n}`,
       hop: (n) => `Hop ${n}`,
-      span: (l, from, to, d) => `${l}: ${from}-${to} · ${d === 1 ? "queda" : "quedan"} ${d}d`,
+      range: (from, to) => `${from}–${to}`,
+      left: (d) => `${d === 1 ? "queda" : "quedan"} ${d}d`,
+      inDays: (d) => `en ${esDays(d)}`,
+      hopToday: "¡hoy!",
       day: (m, d) => `${d} ${esMonths[m - 1]}`,
       date: (w, d) => `${w} ${d}`,
-      hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · ¡hoy!" : ""}`,
-      nextHop: (date, n) => `próximo hop: ${date}, en ${esDays(n)}`,
-      startsIn: (s, d) => `El Jump ${s} empieza en ${esDays(d)}`,
       rest: "días de descanso: descansar, imaginar, planear",
       after: (s) => `El Jump ${s} terminó. El Jump ${s + 1} todavía no está escrito.`,
       hopMark: "* = día de hop",
@@ -139,7 +151,7 @@ pre{overflow-x:auto}
       copyFor: (h, date) => `números para el Hop ${h}, ${date}`,
       copied: "copiado",
       copyFailed: "no se pudo copiar: selecciona el texto de arriba",
-      anchors: (s, sl, k, kl) => `🕐 Jump ${s}: ${esLeft(sl)} · Skip ${k}: ${esLeft(kl)}`
+      anchors: (k, kl, s, sl) => `🕐 Skip ${k}: ${esLeft(kl)} · Jump ${s}: ${esLeft(sl)}`
     }
   };
 
@@ -151,7 +163,7 @@ pre{overflow-x:auto}
     const d = new Date(dayNumber(iso) * 864e5);
     return w.date(w.dayNames[d.getUTCDay()], w.day(d.getUTCMonth() + 1, d.getUTCDate()));
   }
-  function path(w, span, hops, today) {
+  function path(w, name, span, hops, today) {
     const now = dayNumber(today);
     const sunday = now - new Date(now * 864e5).getUTCDay();
     let row = "";
@@ -162,54 +174,48 @@ pre{overflow-x:auto}
     }
     const pad = " ".repeat(Math.max(0, (now - sunday) * CELL + 2 - FACE));
     const head = w.weekdays.map((d) => ` ${d} `).join("").trimEnd();
-    return [head, row.trimEnd(), ...BUNNY.map((l) => pad + l)].join("\n");
+    const caption = " ".repeat(Math.max(0, Math.floor((head.length + 1 - name.length) / 2))) + name;
+    return [caption, head, row.trimEnd(), ...BUNNY.map((l) => pad + l)].join("\n");
   }
   function copyText(cal, s) {
     const n = s.next;
     if (!n) return null;
-    return ["en", "es"].map((l) => words[l].anchors(cal.season.number, n.seasonLeft, n.skip, n.skipLeft)).join("\n");
+    return ["en", "es"].map((l) => words[l].anchors(n.skip, n.skipLeft, cal.season.number, n.seasonLeft)).join("\n");
   }
   function viewOn(cal, lang, today) {
     const w = words[lang];
     const s = stateOn(cal, today);
-    const season = cal.season.number;
+    const { number, name } = cal.season;
     const text = copyText(cal, s);
     const view = {
-      title: w.season(season),
-      lines: [],
+      note: null,
+      units: [],
       art: BUNNY.join("\n"),
       legend: null,
       spokenToday: w.today(formatDate(w, today)),
       copy: text && s.next ? { text, label: w.copyFor(s.next.hop, formatDate(w, s.next.date)) } : null
     };
+    if (s.phase === "after") return { ...view, note: w.after(number) };
     const short = (iso) => {
       const [, m, d] = iso.split("-").map(Number);
       return w.day(m, d);
     };
-    const span = (label, x, left) => w.span(label, short(x.start), short(x.end), left);
+    const interval = (label, x, when) => ({ name: label, dates: w.range(short(x.start), short(x.end)), when });
+    if (s.phase === "before") return { ...view, units: [interval(w.season(number), cal.season, w.inDays(s.startsIn))] };
+    const jump = interval(w.season(number), cal.season, w.left(s.seasonLeft));
     const hops = cal.skips.flatMap((x) => x.hops);
-    const upcoming = () => s.next ? [w.nextHop(formatDate(w, s.next.date), daysBetween(today, s.next.date))] : [];
-    if (s.phase === "before") view.lines = [w.startsIn(season, s.startsIn), span(w.season(season), cal.season, daysBetween(today, cal.season.end))];
-    else if (s.phase === "after") view.lines = [w.after(season)];
-    else if (s.phase === "rest") {
-      view.lines = [w.rest, span(w.season(season), cal.season, s.seasonLeft)];
-      view.art = path(w, cal.season, hops, today);
-      view.legend = w.hopMark;
-    } else {
-      view.title = [w.season(season), w.skip(s.skip), ...s.hop ? [w.hop(s.hop)] : []].join(" · ");
-      const skip = cal.skips[s.skip - 1];
-      view.lines = [
-        span(w.season(season), cal.season, s.seasonLeft),
-        span(w.skip(s.skip), skip, s.skipLeft),
-        ...s.hop ? [w.hopOn(w.hop(s.hop), formatDate(w, skip.hops[s.hop - 1]), s.hopToday)] : [],
-        ...s.hopToday ? [] : upcoming()
-      ];
-      view.art = path(w, cal.season, hops, today);
-      view.legend = w.hopMark;
-      const week = (iso) => dayNumber(iso) - new Date(dayNumber(iso) * 864e5).getUTCDay();
-      const thisWeek = hops.filter((h) => week(h) === week(today)).map((h) => formatDate(w, h));
-      view.spokenToday += `. ${w.hopDays(thisWeek.join(", "))}`;
+    view.art = path(w, name[lang], cal.season, hops, today);
+    view.legend = w.hopMark;
+    view.spokenToday = `${name[lang]}. ${view.spokenToday}`;
+    if (s.phase === "rest") return { ...view, note: w.rest, units: [jump] };
+    if (s.next) {
+      const when = s.hopToday ? w.hopToday : w.inDays(daysBetween(today, s.next.date));
+      view.units.push({ name: w.hop(s.next.hop), dates: formatDate(w, s.next.date), when });
     }
+    view.units.push(interval(w.skip(s.skip), cal.skips[s.skip - 1], w.left(s.skipLeft)), jump);
+    const week = (iso) => dayNumber(iso) - new Date(dayNumber(iso) * 864e5).getUTCDay();
+    const thisWeek = hops.filter((h) => week(h) === week(today)).map((h) => formatDate(w, h));
+    view.spokenToday += `. ${w.hopDays(thisWeek.join(", "))}`;
     return view;
   }
 
@@ -231,12 +237,18 @@ pre{overflow-x:auto}
       const v = viewOn(calendar, lang, today);
       const art = el("pre", "bt-art", v.art);
       art.setAttribute("aria-hidden", "true");
-      const nodes = [
-        el("h2", "bt-title", v.title),
-        ...v.lines.map((l) => el("p", "bt-line", l)),
-        el("p", "bt-sr", v.spokenToday),
-        art
-      ];
+      const nodes = [];
+      if (v.note) nodes.push(el("p", "bt-note", v.note));
+      if (v.units.length) {
+        const units = el("dl", "bt-now");
+        for (const u of v.units) {
+          const unit = el("div", "bt-unit");
+          unit.append(el("dt", "bt-name", u.name), el("dd", "bt-dates", u.dates), el("dd", "bt-when", u.when));
+          units.append(unit);
+        }
+        nodes.push(units);
+      }
+      nodes.push(el("p", "bt-sr", v.spokenToday), art);
       if (v.legend) nodes.push(el("p", "bt-legend", v.legend));
       if (v.copy) {
         const { text, label } = v.copy;

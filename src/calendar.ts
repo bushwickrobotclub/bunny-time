@@ -1,10 +1,12 @@
 // The engine's date logic. Dates are plain "YYYY-MM-DD" strings; arithmetic is done in UTC,
 // so a clock change can never shift a count. "Today" is the date where the visitor is.
 
+import type { Lang } from "./words.ts";
+
 export interface Span { start: string; end: string }
 export interface Skip extends Span { hops: string[] }
 export interface Calendar {
-  season: Span & { number: number };
+  season: Span & { number: number; name: Record<Lang, string> };
   skips: Skip[];
   rest: Span;
 }

@@ -3,7 +3,7 @@
 import type { Calendar } from "../src/calendar.ts";
 
 export const calendar: Calendar = {
-  season: { number: 1, start: "2026-12-21", end: "2027-03-20" },
+  season: { number: 1, name: { en: "Winter 2027", es: "Invierno 2027" }, start: "2026-12-21", end: "2027-03-20" },
   skips: [
     { start: "2026-12-21", end: "2027-01-03", hops: ["2026-12-23", "2026-12-27", "2026-12-30", "2027-01-03"] },
     { start: "2027-01-04", end: "2027-01-17", hops: ["2027-01-06", "2027-01-10", "2027-01-13", "2027-01-17"] },

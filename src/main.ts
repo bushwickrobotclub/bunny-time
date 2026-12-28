@@ -22,12 +22,19 @@ function start(root: HTMLElement): void {
     const v = viewOn(calendar, lang, today);
     const art = el("pre", "bt-art", v.art);
     art.setAttribute("aria-hidden", "true");
-    const nodes: HTMLElement[] = [
-      el("h2", "bt-title", v.title),
-      ...v.lines.map((l) => el("p", "bt-line", l)),
-      el("p", "bt-sr", v.spokenToday),
-      art,
-    ];
+    const nodes: HTMLElement[] = [];
+    if (v.note) nodes.push(el("p", "bt-note", v.note));
+    if (v.units.length) {
+      // A page shell lays these out as columns or rows.
+      const units = el("dl", "bt-now");
+      for (const u of v.units) {
+        const unit = el("div", "bt-unit");
+        unit.append(el("dt", "bt-name", u.name), el("dd", "bt-dates", u.dates), el("dd", "bt-when", u.when));
+        units.append(unit);
+      }
+      nodes.push(units);
+    }
+    nodes.push(el("p", "bt-sr", v.spokenToday), art);
     if (v.legend) nodes.push(el("p", "bt-legend", v.legend));
     if (v.copy) {
       const { text, label } = v.copy;
