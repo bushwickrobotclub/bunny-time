@@ -17,7 +17,7 @@ pre{overflow-x:auto}
 </head>
 <body>
 <main>
-<h1>bunny time <small>0.2.0</small></h1>
+<h1>bunny time <small>0.3.0</small></h1>
 <div id="bunny-time"></div>
 <noscript><p>This page needs JavaScript. / Esta página necesita JavaScript.</p></noscript>
 <p><a href="../en/">english</a> · <a href="../es/">español</a></p>
@@ -98,7 +98,7 @@ pre{overflow-x:auto}
     en: {
       weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
       dayNames: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-      season: (n) => `Season ${n}`,
+      season: (n) => `Jump ${n}`,
       skip: (n) => `Skip ${n}`,
       hop: (n) => `Hop ${n}`,
       span: (l, from, to, d) => `${l}: ${from}-${to} · ${d}d left`,
@@ -106,9 +106,9 @@ pre{overflow-x:auto}
       date: (w, d) => `${w} ${d}`,
       hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · today!" : ""}`,
       nextHop: (date, n) => `next hop: ${date}, in ${enDays(n)}`,
-      startsIn: (s, d) => `Season ${s} starts in ${enDays(d)}`,
+      startsIn: (s, d) => `Jump ${s} starts in ${enDays(d)}`,
       rest: "rest days: rest, vision, plan",
-      after: (s) => `Season ${s} is complete. Season ${s + 1} isn't written yet.`,
+      after: (s) => `Jump ${s} is complete. Jump ${s + 1} isn't written yet.`,
       hopMark: "* = hop day",
       today: (date) => `today is ${date}`,
       hopDays: (dates) => `hop days this week: ${dates}`,
@@ -116,12 +116,12 @@ pre{overflow-x:auto}
       copyFor: (h, date) => `numbers for Hop ${h}, ${date}`,
       copied: "copied",
       copyFailed: "couldn't copy: select the text above",
-      anchors: (s, sl, k, kl) => `🕐 Season ${s}: ${sl}d left · Skip ${k}: ${kl}d left`
+      anchors: (s, sl, k, kl) => `🕐 Jump ${s}: ${sl}d left · Skip ${k}: ${kl}d left`
     },
     es: {
       weekdays: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
       dayNames: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
-      season: (n) => `Temporada ${n}`,
+      season: (n) => `Jump ${n}`,
       skip: (n) => `Skip ${n}`,
       hop: (n) => `Hop ${n}`,
       span: (l, from, to, d) => `${l}: ${from}-${to} · ${d === 1 ? "queda" : "quedan"} ${d}d`,
@@ -129,9 +129,9 @@ pre{overflow-x:auto}
       date: (w, d) => `${w} ${d}`,
       hopOn: (h, date, isToday) => `${h}: ${date}${isToday ? " · ¡hoy!" : ""}`,
       nextHop: (date, n) => `próximo hop: ${date}, en ${esDays(n)}`,
-      startsIn: (s, d) => `La Temporada ${s} empieza en ${esDays(d)}`,
+      startsIn: (s, d) => `El Jump ${s} empieza en ${esDays(d)}`,
       rest: "días de descanso: descansar, imaginar, planear",
-      after: (s) => `La Temporada ${s} terminó. La Temporada ${s + 1} todavía no está escrita.`,
+      after: (s) => `El Jump ${s} terminó. El Jump ${s + 1} todavía no está escrito.`,
       hopMark: "* = día de hop",
       today: (date) => `hoy es ${date}`,
       hopDays: (dates) => `días de hop de esta semana: ${dates}`,
@@ -139,7 +139,7 @@ pre{overflow-x:auto}
       copyFor: (h, date) => `números para el Hop ${h}, ${date}`,
       copied: "copiado",
       copyFailed: "no se pudo copiar: selecciona el texto de arriba",
-      anchors: (s, sl, k, kl) => `🕐 Temporada ${s}: ${esLeft(sl)} · Skip ${k}: ${esLeft(kl)}`
+      anchors: (s, sl, k, kl) => `🕐 Jump ${s}: ${esLeft(sl)} · Skip ${k}: ${esLeft(kl)}`
     }
   };
 
