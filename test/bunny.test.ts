@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { calendar as cal } from "../calendars/season.ts";
 import { dayNumber, isoFromDayNumber, localIso, nextHop, stateOn } from "../src/calendar.ts";
-import { BUNNY, copyText, path, viewOn } from "../src/view.ts";
+import { BUNNY, copyText, viewOn, weekOf } from "../src/view.ts";
 import { words } from "../src/words.ts";
 
 const weekday = (iso: string) => new Date(dayNumber(iso) * 86_400_000).getUTCDay();
@@ -71,7 +71,7 @@ test("before the start, rest days, after the end", () => {
     assert.equal(copyText(cal, s), null);
   }
   assert.equal(stateOn(cal, "2027-03-21").phase, "after");
-  assert.equal(viewOn(cal, "en", "2027-03-21").art, BUNNY.join("\n"));
+  assert.equal(viewOn(cal, "en", "2027-03-21").week, null);
   assert.equal(viewOn(cal, "en", "2027-03-21").copy, null);
 });
 
@@ -116,29 +116,16 @@ test("copy text: next hop's numbers, today's on a hop day, EN then ES", () => {
 test("the bunny is exactly hers, and sits under today", () => {
   assert.deepEqual(BUNNY, [" (\\(\\", " (._.)", "c(___)"]);
   const hops = cal.skips.flatMap((x) => x.hops);
-  assert.equal(
-    path(words.en, "Winter 2027", cal.season, hops, "2026-12-23"),
-    [
-      "        Winter 2027",
-      " Su  Mo  Tu  We  Th  Fr  Sa",
-      "     21  22  23* 24  25  26",
-      "            (\\(\\",
-      "            (._.)",
-      "           c(___)",
-    ].join("\n"),
-  );
+  const week = (iso: string) => weekOf(words.en, "Winter 2027", cal.season, hops, iso);
+  const first = week("2026-12-23");
+  assert.deepEqual(first.days.map((d) => d.label), ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]);
+  // Sunday 12/20 is before the season: blank.
+  assert.deepEqual(first.days.map((d) => d.date), ["", "21", "22", "23*", "24", "25", "26"]);
+  assert.equal(first.today, 3);
   // The next week replaces it, across the skip and year boundary.
-  assert.equal(path(words.en, "Winter 2027", cal.season, hops, "2027-01-03").split("\n")[2], " 3*  4   5   6*  7   8   9");
-});
-
-test("path stays narrow enough for a phone, in both languages, every day", () => {
-  for (let d = "2026-12-20"; d <= "2027-03-21"; d = after(d)) {
-    for (const lang of ["en", "es"] as const) {
-      const v = viewOn(cal, lang, d);
-      for (const line of v.art.split("\n")) assert.ok(line.length <= 30, `${d} ${line}`);
-      assert.equal(v.art.split("\n").filter((l) => l.includes("c(___)")).length, 1, d);
-    }
-  }
+  assert.deepEqual(week("2027-01-03").days.map((d) => d.date), ["3*", "4", "5", "6*", "7", "8", "9"]);
+  assert.equal(week("2027-01-03").today, 0);
+  assert.equal(week("2027-01-09").today, 6);
 });
 
 const units = (lang: "en" | "es", d: string) => viewOn(cal, lang, d).units.map((u) => [u.name, u.dates, u.when].join(" | "));
@@ -165,8 +152,8 @@ test("before, rest and after have no hop or skip", () => {
 });
 
 test("the season's name is above the week, in the page's language", () => {
-  assert.equal(viewOn(cal, "en", "2027-03-16").art.split("\n")[0]!.trim(), "Winter 2027");
-  assert.equal(viewOn(cal, "es", "2026-12-27").art.split("\n")[0]!.trim(), "Invierno 2027");
+  assert.equal(viewOn(cal, "en", "2027-03-16").week?.name, "Winter 2027");
+  assert.equal(viewOn(cal, "es", "2026-12-27").week?.name, "Invierno 2027");
 });
 
 test("the engine has no club in it", () => {

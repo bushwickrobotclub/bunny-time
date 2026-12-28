@@ -1,7 +1,7 @@
 // Browser entry: fills <div id="bunny-time"> in the language of the page.
 import { calendar } from "../calendars/season.ts";
 import { localIso } from "./calendar.ts";
-import { viewOn } from "./view.ts";
+import { BUNNY, viewOn } from "./view.ts";
 import { words, type Lang } from "./words.ts";
 
 function start(root: HTMLElement): void {
@@ -20,8 +20,18 @@ function start(root: HTMLElement): void {
     if (today === shown) return;
     shown = today;
     const v = viewOn(calendar, lang, today);
-    const art = el("pre", "bt-art", v.art);
+    const art = el("div", "bt-art");
     art.setAttribute("aria-hidden", "true");
+    const bunny = el("pre", "bt-bunny", BUNNY.join("\n"));
+    if (v.week) {
+      // Seven columns across the page, the bunny in today's.
+      const week = el("div", "bt-week");
+      for (const d of v.week.days) week.append(el("span", "bt-day", `${d.label}\n${d.date}`));
+      bunny.style.gridColumn = String(v.week.today + 1);
+      if (v.week.today === 6) bunny.classList.add("bt-last");
+      week.append(bunny);
+      art.append(el("div", "bt-season", v.week.name), week);
+    } else art.append(bunny);
     const nodes: HTMLElement[] = [];
     if (v.note) nodes.push(el("p", "bt-note", v.note));
     if (v.units.length) {

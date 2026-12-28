@@ -3,28 +3,28 @@ import { dayNumber, daysBetween, isoFromDayNumber, stateOn, type Calendar, type 
 import { words, type Lang, type Words } from "./words.ts";
 
 export const BUNNY = [" (\\(\\", " (._.)", "c(___)"];
-const CELL = 4; // characters per day
-const FACE = 3; // column of the bunny's middle
 
 export function formatDate(w: Words, iso: string): string {
   const d = new Date(dayNumber(iso) * 86_400_000);
   return w.date(w.dayNames[d.getUTCDay()]!, w.day(d.getUTCMonth() + 1, d.getUTCDate()));
 }
 
-/** Today's week, Sunday to Saturday, under its season's name, with the bunny under today. Days outside the span stay blank. */
-export function path(w: Words, name: string, span: Span, hops: string[], today: string): string {
+/** Today's week, Sunday to Saturday, under its season's name; the bunny goes under today. */
+export interface Week {
+  name: string;
+  days: { label: string; date: string }[]; // a date outside the season is blank
+  today: number; // 0 = Sunday
+}
+
+export function weekOf(w: Words, name: string, span: Span, hops: string[], today: string): Week {
   const now = dayNumber(today);
-  const sunday = now - new Date(now * 86_400_000).getUTCDay();
-  let row = "";
-  for (let n = sunday; n < sunday + 7; n++) {
-    const iso = isoFromDayNumber(n);
-    if (iso < span.start || iso > span.end) row += " ".repeat(CELL);
-    else row += " " + (String(Number(iso.slice(8))) + (hops.includes(iso) ? "*" : "")).padEnd(CELL - 1);
-  }
-  const pad = " ".repeat(Math.max(0, (now - sunday) * CELL + 2 - FACE));
-  const head = w.weekdays.map((d) => ` ${d} `).join("").trimEnd();
-  const caption = " ".repeat(Math.max(0, Math.floor((head.length + 1 - name.length) / 2))) + name;
-  return [caption, head, row.trimEnd(), ...BUNNY.map((l) => pad + l)].join("\n");
+  const weekday = new Date(now * 86_400_000).getUTCDay();
+  const days = w.weekdays.map((label, i) => {
+    const iso = isoFromDayNumber(now - weekday + i);
+    const inside = iso >= span.start && iso <= span.end;
+    return { label, date: inside ? Number(iso.slice(8)) + (hops.includes(iso) ? "*" : "") : "" };
+  });
+  return { name, days, today: weekday };
 }
 
 /** The bilingual time anchors for the next hop (today's, if today is a hop). */
@@ -46,7 +46,7 @@ export interface Unit {
 export interface View {
   note: string | null;
   units: Unit[]; // smallest first
-  art: string;
+  week: Week | null; // null: the bunny stands alone
   legend: string | null;
   spokenToday: string;
   copy: { text: string; label: string } | null;
@@ -60,7 +60,7 @@ export function viewOn(cal: Calendar, lang: Lang, today: string): View {
   const view: View = {
     note: null,
     units: [],
-    art: BUNNY.join("\n"),
+    week: null,
     legend: null,
     spokenToday: w.today(formatDate(w, today)),
     copy: text && s.next ? { text, label: w.copyFor(s.next.hop, formatDate(w, s.next.date)) } : null,
@@ -76,7 +76,7 @@ export function viewOn(cal: Calendar, lang: Lang, today: string): View {
 
   const jump = interval(w.season(number), cal.season, w.left(s.seasonLeft));
   const hops = cal.skips.flatMap((x) => x.hops);
-  view.art = path(w, name[lang], cal.season, hops, today);
+  view.week = weekOf(w, name[lang], cal.season, hops, today);
   view.legend = w.hopMark;
   view.spokenToday = `${name[lang]}. ${view.spokenToday}`;
   if (s.phase === "rest") return { ...view, note: w.rest, units: [jump] };

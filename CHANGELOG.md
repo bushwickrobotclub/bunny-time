@@ -4,8 +4,8 @@
 ## [0.4.0] - 2026-12-27
 - Hop, skip and jump, smallest first, each with its dates and time left: three columns on a wide page, three rows on a phone. The hop message says skip before jump.
 - Between hops, the hop shown is the next one.
-- The season's name ("Winter 2027") above the week. Calendar files need `season.name` in both languages.
-- Page shells: style `.bt-now`, `.bt-unit`, `.bt-name`, `.bt-dates`, `.bt-when` and `.bt-note`; `.bt-title` and `.bt-line` are gone.
+- The week is as wide as the page, with the season's name ("Winter 2027") above it. Calendar files need `season.name` in both languages.
+- Page shells: style `.bt-now`, `.bt-unit`, `.bt-name`, `.bt-dates`, `.bt-when`, `.bt-note`, `.bt-season`, `.bt-week`, `.bt-day`, `.bt-bunny` and `.bt-last`; `.bt-title` and `.bt-line` are gone.
 
 ## [0.3.0] - 2026-12-27
 - "Season 1" / "Temporada 1" now reads "Jump 1" everywhere, the hop message included.

@@ -121,25 +121,19 @@
 
   // src/view.ts
   var BUNNY = [" (\\(\\", " (._.)", "c(___)"];
-  var CELL = 4;
-  var FACE = 3;
   function formatDate(w, iso) {
     const d = new Date(dayNumber(iso) * 864e5);
     return w.date(w.dayNames[d.getUTCDay()], w.day(d.getUTCMonth() + 1, d.getUTCDate()));
   }
-  function path(w, name, span, hops, today) {
+  function weekOf(w, name, span, hops, today) {
     const now = dayNumber(today);
-    const sunday = now - new Date(now * 864e5).getUTCDay();
-    let row = "";
-    for (let n = sunday; n < sunday + 7; n++) {
-      const iso = isoFromDayNumber(n);
-      if (iso < span.start || iso > span.end) row += " ".repeat(CELL);
-      else row += " " + (String(Number(iso.slice(8))) + (hops.includes(iso) ? "*" : "")).padEnd(CELL - 1);
-    }
-    const pad = " ".repeat(Math.max(0, (now - sunday) * CELL + 2 - FACE));
-    const head = w.weekdays.map((d) => ` ${d} `).join("").trimEnd();
-    const caption = " ".repeat(Math.max(0, Math.floor((head.length + 1 - name.length) / 2))) + name;
-    return [caption, head, row.trimEnd(), ...BUNNY.map((l) => pad + l)].join("\n");
+    const weekday = new Date(now * 864e5).getUTCDay();
+    const days = w.weekdays.map((label, i) => {
+      const iso = isoFromDayNumber(now - weekday + i);
+      const inside = iso >= span.start && iso <= span.end;
+      return { label, date: inside ? Number(iso.slice(8)) + (hops.includes(iso) ? "*" : "") : "" };
+    });
+    return { name, days, today: weekday };
   }
   function copyText(cal, s) {
     const n = s.next;
@@ -154,7 +148,7 @@
     const view = {
       note: null,
       units: [],
-      art: BUNNY.join("\n"),
+      week: null,
       legend: null,
       spokenToday: w.today(formatDate(w, today)),
       copy: text && s.next ? { text, label: w.copyFor(s.next.hop, formatDate(w, s.next.date)) } : null
@@ -168,7 +162,7 @@
     if (s.phase === "before") return { ...view, units: [interval(w.season(number), cal.season, w.inDays(s.startsIn))] };
     const jump = interval(w.season(number), cal.season, w.left(s.seasonLeft));
     const hops = cal.skips.flatMap((x) => x.hops);
-    view.art = path(w, name[lang], cal.season, hops, today);
+    view.week = weekOf(w, name[lang], cal.season, hops, today);
     view.legend = w.hopMark;
     view.spokenToday = `${name[lang]}. ${view.spokenToday}`;
     if (s.phase === "rest") return { ...view, note: w.rest, units: [jump] };
@@ -199,8 +193,18 @@
       if (today === shown) return;
       shown = today;
       const v = viewOn(calendar, lang, today);
-      const art = el("pre", "bt-art", v.art);
+      const art = el("div", "bt-art");
       art.setAttribute("aria-hidden", "true");
+      const bunny = el("pre", "bt-bunny", BUNNY.join("\n"));
+      if (v.week) {
+        const week = el("div", "bt-week");
+        for (const d of v.week.days) week.append(el("span", "bt-day", `${d.label}
+${d.date}`));
+        bunny.style.gridColumn = String(v.week.today + 1);
+        if (v.week.today === 6) bunny.classList.add("bt-last");
+        week.append(bunny);
+        art.append(el("div", "bt-season", v.week.name), week);
+      } else art.append(bunny);
       const nodes = [];
       if (v.note) nodes.push(el("p", "bt-note", v.note));
       if (v.units.length) {

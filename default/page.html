@@ -7,7 +7,13 @@
 <title>bunny time</title>
 <style>
 body{font-family:monospace;max-width:30rem;margin:2rem auto;padding:0 1rem}
-pre{overflow-x:auto}
+.bt-art{font-size:min(1rem,calc(100cqi / 17.5));margin:1.5rem 0}
+.bt-season{text-align:center}
+.bt-week{display:grid;grid-template-columns:repeat(7,3ch);justify-content:space-between;padding-left:1ch}
+.bt-day{white-space:pre}
+.bt-bunny{font:inherit;margin:0}
+.bt-week .bt-bunny{margin-left:-1ch}
+.bt-last{justify-self:end}
 #bunny-time{container-type:inline-size}
 .bt-now dd{margin:0}
 .bt-now{display:table;width:100%;border-collapse:collapse;font-size:min(1rem,calc(100cqi / 19.5))}
