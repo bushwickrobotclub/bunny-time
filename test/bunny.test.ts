@@ -104,12 +104,12 @@ test("today is the visitor's date, wherever they are", () => {
 
 test("copy text: next hop's numbers, today's on a hop day, EN then ES", () => {
   const hop2 =
-    "🕐 Season 1: 83d left · Skip 1: 7d left\n🕐 Temporada 1: quedan 83 días · Skip 1: quedan 7 días";
+    "🕐 Jump 1: 83d left · Skip 1: 7d left\n🕐 Jump 1: quedan 83 días · Skip 1: quedan 7 días";
   assert.equal(copyText(cal, stateOn(cal, "2026-12-24")), hop2);
   assert.equal(copyText(cal, stateOn(cal, "2026-12-27")), hop2);
   assert.equal(
     copyText(cal, stateOn(cal, "2027-01-04")),
-    "🕐 Season 1: 73d left · Skip 2: 11d left\n🕐 Temporada 1: quedan 73 días · Skip 2: quedan 11 días",
+    "🕐 Jump 1: 73d left · Skip 2: 11d left\n🕐 Jump 1: quedan 73 días · Skip 2: quedan 11 días",
   );
 });
 
@@ -142,13 +142,13 @@ test("path stays narrow enough for a phone, in both languages, every day", () =>
 
 test("season, skip and hop show their dates and days left", () => {
   assert.deepEqual(viewOn(cal, "en", "2026-12-24").lines, [
-    "Season 1: 12/21-3/20 · 86d left",
+    "Jump 1: 12/21-3/20 · 86d left",
     "Skip 1: 12/21-1/3 · 10d left",
     "Hop 1: Wed 12/23",
     "next hop: Sun 12/27, in 3 days",
   ]);
   assert.deepEqual(viewOn(cal, "es", "2026-12-23").lines, [
-    "Temporada 1: 21 dic-20 mar · quedan 87d",
+    "Jump 1: 21 dic-20 mar · quedan 87d",
     "Skip 1: 21 dic-3 ene · quedan 11d",
     "Hop 1: mié 23 dic · ¡hoy!",
   ]);
